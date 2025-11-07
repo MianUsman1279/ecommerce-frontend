@@ -1,16 +1,93 @@
-# React + Vite
+# FashionHub - Clothing Ecommerce Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, responsive clothing ecommerce website built with React, Vite, and Bootstrap 5.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 🛍️ **Product Catalog** - Browse and view clothing products
+- 🛒 **Shopping Cart** - Add, remove, and update quantities
+- 💳 **Checkout** - Complete order placement
+- 👤 **User Authentication** - Login and Signup
+- 📱 **Responsive Design** - Mobile-friendly interface
+- 🎨 **Modern UI** - Beautiful design with Bootstrap 5
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 18** - UI library
+- **Vite** - Build tool and dev server
+- **Bootstrap 5** - CSS framework
+- **React Router** - Navigation
+- **Axios** - HTTP client
+- **React Toastify** - Notifications
 
-## Expanding the ESLint configuration
+## Installation
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Install dependencies:
+```bash
+npm install
+```
+
+2. Start development server:
+```bash
+npm run dev
+```
+
+3. Build for production:
+```bash
+npm run build
+```
+
+## Project Structure
+
+```
+src/
+├── components/      # Reusable components
+│   ├── Navbar/
+│   ├── Footer/
+│   └── ProductCard/
+├── pages/          # Page components
+│   ├── Home/
+│   ├── ProductDetail/
+│   ├── Cart/
+│   ├── Checkout/
+│   ├── Login/
+│   └── Signup/
+└── utils/          # Utility functions
+    └── cartUtils.js
+```
+
+## API Endpoints
+
+The frontend expects the following API endpoints:
+
+- `GET /api/products/` - Get all products
+- `GET /api/products/:id` - Get product by ID
+- `POST /api/users/login` - User login
+- `POST /api/users/register` - User registration
+- `POST /api/orders/create` - Create order
+
+Make sure your backend server is running on `http://localhost:3000`
+
+## Features in Detail
+
+### Shopping Cart
+- Add products to cart
+- Update quantities
+- Remove items
+- Persistent cart using localStorage
+
+### Product Display
+- Product listings with images
+- Product detail pages
+- Category filtering
+- Search functionality (ready for implementation)
+
+### User Experience
+- Toast notifications
+- Loading states
+- Error handling
+- Responsive navigation
+
+## License
+
+MIT

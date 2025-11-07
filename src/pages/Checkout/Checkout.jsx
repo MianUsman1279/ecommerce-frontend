@@ -1,201 +1,212 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { getCartItems, getCartTotal, clearCart } from "../../utils/cartUtils";
+import { toast } from "react-toastify";
 
 export default function Checkout() {
-  const [cart, setCart] = useState([]);
-  const [customer, setCustomer] = useState({
+  const navigate = useNavigate();
+  const [cartItems, setCartItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
     customer_name: "",
     customer_email: "",
-    address: "",
-  });
-  const [card, setCard] = useState({
-    number: "",
-    name: "",
-    expiry: "",
-    cvv: "",
+    customer_phone: "",
+    shipping_address: "",
+    city: "",
+    zip_code: "",
   });
 
   useEffect(() => {
-    setCart(JSON.parse(localStorage.getItem("cart")) || []);
-  }, []);
+    const items = getCartItems();
+    if (items.length === 0) {
+      toast.warning("Your cart is empty");
+      navigate("/cart");
+      return;
+    }
+    setCartItems(items);
+  }, [navigate]);
 
-  // Handle input changes
-  const handleCustomerChange = (e) => {
-    setCustomer({ ...customer, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  const handleCardChange = (e) => {
-    setCard({ ...card, [e.target.name]: e.target.value });
-  };
-
-  // Place order
-  const placeOrder = async () => {
-    if (!customer.customer_name || !customer.customer_email || !card.number) {
-      alert("Please fill all fields!");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.customer_name || !formData.customer_email || !formData.shipping_address) {
+      toast.error("Please fill in all required fields");
       return;
     }
 
-    const total_amount = cart.reduce((sum, item) => sum + item.price, 0);
-    const orderData = {
-      ...customer,
-      total_amount,
-    };
-
+    setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(orderData),
-      });
+      const total_amount = getCartTotal();
+      
+      const orderData = {
+        ...formData,
+        total_amount,
+        items: cartItems.map(item => ({
+          product_id: item.id || item._id,
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+        })),
+        status: "Pending",
+      };
 
-      const data = await res.json();
-      if (res.ok) {
-        alert("✅ Order placed successfully!");
-        localStorage.removeItem("cart");
-        setCart([]);
-      } else {
-        alert(data.message || "Order failed!");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Something went wrong!");
+      const response = await axios.post(
+        "http://localhost:3000/api/orders/create",
+        orderData
+      );
+
+      toast.success(response.data.message || "Order placed successfully!");
+      clearCart();
+      navigate("/");
+    } catch (error) {
+      console.error("Order error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to place order. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
-  const total = cart.reduce((sum, item) => sum + item.price, 0);
+  const total = getCartTotal();
 
   return (
-    <div className="container py-5">
+    <div className="container py-5" style={{ paddingTop: "120px" }}>
       <h2 className="fw-bold mb-4 text-center">Checkout</h2>
-      <div className="row">
-        {/* Left: Customer & Payment Info */}
-        <div className="col-lg-7">
-          <div className="card shadow-sm mb-4">
-            <div className="card-body">
-              <h5 className="card-title fw-bold mb-3">Billing Details</h5>
 
-              <div className="row mb-3">
-                <div className="col-md-6">
-                  <label className="form-label">Full Name</label>
-                  <input
-                    type="text"
-                    name="customer_name"
-                    className="form-control"
-                    value={customer.customer_name}
-                    onChange={handleCustomerChange}
-                    placeholder="John Doe"
-                  />
+      <div className="row g-4">
+        <div className="col-lg-8">
+          <div className="card shadow-sm">
+            <div className="card-body p-4">
+              <h5 className="fw-bold mb-4">Shipping Information</h5>
+              <form onSubmit={handleSubmit}>
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label">Full Name *</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="customer_name"
+                      value={formData.customer_name}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label">Email *</label>
+                    <input
+                      type="email"
+                      className="form-control"
+                      name="customer_email"
+                      value={formData.customer_email}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label">Phone Number</label>
+                    <input
+                      type="tel"
+                      className="form-control"
+                      name="customer_phone"
+                      value={formData.customer_phone}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label">City</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="city"
+                      value={formData.city}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-12">
+                    <label className="form-label">Shipping Address *</label>
+                    <textarea
+                      className="form-control"
+                      name="shipping_address"
+                      rows="3"
+                      value={formData.shipping_address}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label">ZIP Code</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="zip_code"
+                      value={formData.zip_code}
+                      onChange={handleChange}
+                    />
+                  </div>
                 </div>
-                <div className="col-md-6">
-                  <label className="form-label">Email</label>
-                  <input
-                    type="email"
-                    name="customer_email"
-                    className="form-control"
-                    value={customer.customer_email}
-                    onChange={handleCustomerChange}
-                    placeholder="john@example.com"
-                  />
-                </div>
-              </div>
 
-              <div className="mb-4">
-                <label className="form-label">Address</label>
-                <input
-                  type="text"
-                  name="address"
-                  className="form-control"
-                  value={customer.address}
-                  onChange={handleCustomerChange}
-                  placeholder="123 Main Street, City"
-                />
-              </div>
-
-              <h5 className="fw-bold mb-3">Payment Information</h5>
-              <div className="mb-3">
-                <label className="form-label">Card Number</label>
-                <input
-                  type="text"
-                  name="number"
-                  className="form-control"
-                  value={card.number}
-                  onChange={handleCardChange}
-                  placeholder="1234 5678 9012 3456"
-                  maxLength="19"
-                />
-              </div>
-
-              <div className="row">
-                <div className="col-md-6 mb-3">
-                  <label className="form-label">Cardholder Name</label>
-                  <input
-                    type="text"
-                    name="name"
-                    className="form-control"
-                    value={card.name}
-                    onChange={handleCardChange}
-                    placeholder="John Doe"
-                  />
+                <div className="mt-4">
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-lg w-100"
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2"></span>
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <i className="bi bi-check-circle me-2"></i>
+                        Place Order
+                      </>
+                    )}
+                  </button>
                 </div>
-                <div className="col-md-3 mb-3">
-                  <label className="form-label">Expiry Date</label>
-                  <input
-                    type="text"
-                    name="expiry"
-                    className="form-control"
-                    value={card.expiry}
-                    onChange={handleCardChange}
-                    placeholder="MM/YY"
-                    maxLength="5"
-                  />
-                </div>
-                <div className="col-md-3 mb-3">
-                  <label className="form-label">CVV</label>
-                  <input
-                    type="password"
-                    name="cvv"
-                    className="form-control"
-                    value={card.cvv}
-                    onChange={handleCardChange}
-                    placeholder="***"
-                    maxLength="3"
-                  />
-                </div>
-              </div>
-
-              <button
-                className="btn btn-success w-100 mt-3 py-2 fw-bold"
-                onClick={placeOrder}
-              >
-                Pay ${total.toFixed(2)} & Place Order
-              </button>
+              </form>
             </div>
           </div>
         </div>
 
-        {/* Right: Order Summary */}
-        <div className="col-lg-5">
-          <div className="card shadow-sm">
+        <div className="col-lg-4">
+          <div className="card shadow-sm sticky-top" style={{ top: "100px" }}>
             <div className="card-body">
-              <h5 className="card-title fw-bold mb-3">Order Summary</h5>
-              {cart.length === 0 ? (
-                <p>Your cart is empty.</p>
-              ) : (
-                <ul className="list-group list-group-flush">
-                  {cart.map((item, i) => (
-                    <li
-                      key={i}
-                      className="list-group-item d-flex justify-content-between align-items-center"
-                    >
-                      <span>{item.name}</span>
-                      <span className="fw-semibold">${item.price}</span>
-                    </li>
-                  ))}
-                  <li className="list-group-item d-flex justify-content-between align-items-center fw-bold">
-                    <span>Total</span>
-                    <span>${total.toFixed(2)}</span>
-                  </li>
-                </ul>
-              )}
+              <h5 className="fw-bold mb-4">Order Summary</h5>
+              <div className="mb-3">
+                {cartItems.map((item) => (
+                  <div key={item.id || item._id} className="d-flex justify-content-between mb-2">
+                    <div>
+                      <span className="fw-semibold">{item.name}</span>
+                      <small className="text-muted d-block">Qty: {item.quantity}</small>
+                    </div>
+                    <span>${(item.price * item.quantity).toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+              <hr />
+              <div className="d-flex justify-content-between mb-2">
+                <span>Subtotal</span>
+                <span>${total.toFixed(2)}</span>
+              </div>
+              <div className="d-flex justify-content-between mb-2">
+                <span>Shipping</span>
+                <span className="text-success">Free</span>
+              </div>
+              <hr />
+              <div className="d-flex justify-content-between">
+                <h5 className="fw-bold">Total</h5>
+                <h5 className="fw-bold text-primary">${total.toFixed(2)}</h5>
+              </div>
             </div>
           </div>
         </div>
