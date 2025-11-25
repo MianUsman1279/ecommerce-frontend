@@ -23,16 +23,17 @@ export default function ProductDetail({ setCartCount }) {
       console.error("Error fetching product:", err);
       toast.error("Failed to load product details");
       // Mock data for demo
-      setProduct({
-        _id: id,
-        name: "Classic White T-Shirt",
-        price: 29.99,
-        image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600",
-        description: "Premium quality cotton t-shirt. Comfortable fit and durable material. Perfect for everyday wear.",
-        category: "T-Shirts",
-        stock: 50
-      });
-    } finally {
+      // setProduct({
+      //   _id: id,
+      //   name: "Classic White T-Shirt",
+      //   price: 29.99,
+      //   image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600",
+      //   description: "Premium quality cotton t-shirt. Comfortable fit and durable material. Perfect for everyday wear.",
+      //   category: "T-Shirts",
+      //   stock: 50
+      // });
+    } 
+    finally {
       setLoading(false);
     }
   };
@@ -94,7 +95,7 @@ export default function ProductDetail({ setCartCount }) {
         <div className="col-md-6">
           <div className="card border-0 shadow-sm">
             <img
-              src={product.image || "https://via.placeholder.com/600x600?text=Product"}
+              src={product.image }
               className="card-img-top rounded"
               alt={product.name}
               style={{ height: "500px", objectFit: "cover" }}

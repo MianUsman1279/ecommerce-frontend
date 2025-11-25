@@ -10,6 +10,9 @@ import Checkout from "./pages/Checkout/Checkout";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import { getCartItemCount } from "./utils/cartUtils";
+import About from "./pages/About/About";
+
+import Payment from "./components/Payment/Payment";
 
 function App() {
   const [cartCount, setCartCount] = useState(0);
@@ -44,6 +47,9 @@ function App() {
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/chargepayment" element={<Payment />} />
           </Routes>
         </main>
         <Footer />

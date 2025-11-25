@@ -21,36 +21,36 @@ export default function Home({ setCartCount }) {
       console.error("Error fetching products:", err);
       setError("Failed to load products. Please try again later.");
       // Set mock data for demo if API fails
-      setProducts([
-        {
-          _id: "1",
-          name: "Classic White T-Shirt",
-          price: 29.99,
-          image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
-          category: "T-Shirts"
-        },
-        {
-          _id: "2",
-          name: "Denim Jacket",
-          price: 79.99,
-          image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400",
-          category: "Jackets"
-        },
-        {
-          _id: "3",
-          name: "Slim Fit Jeans",
-          price: 59.99,
-          image: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400",
-          category: "Jeans"
-        },
-        {
-          _id: "4",
-          name: "Cotton Hoodie",
-          price: 49.99,
-          image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400",
-          category: "Hoodies"
-        }
-      ]);
+      // setProducts([
+      //   {
+      //     _id: "1",
+      //     name: "Classic White T-Shirt",
+      //     price: 29.99,
+      //     image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
+      //     category: "T-Shirts"
+      //   },
+      //   {
+      //     _id: "2",
+      //     name: "Denim Jacket",
+      //     price: 79.99,
+      //     image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400",
+      //     category: "Jackets"
+      //   },
+      //   {
+      //     _id: "3",
+      //     name: "Slim Fit Jeans",
+      //     price: 59.99,
+      //     image: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400",
+      //     category: "Jeans"
+      //   },
+      //   {
+      //     _id: "4",
+      //     name: "Cotton Hoodie",
+      //     price: 49.99,
+      //     image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400",
+      //     category: "Hoodies"
+      //   }
+      // ]);
     } finally {
       setLoading(false);
     }

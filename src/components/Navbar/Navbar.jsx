@@ -51,12 +51,12 @@ export default function Navbar({ cartCount }) {
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link fw-semibold" to="/#about" onClick={() => setIsMenuOpen(false)}>
+              <Link className="nav-link fw-semibold" to="/about" >
                 About
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link fw-semibold" to="/#contact" onClick={() => setIsMenuOpen(false)}>
+              <Link className="nav-link fw-semibold" to="/contact" >
                 Contact
               </Link>
             </li>

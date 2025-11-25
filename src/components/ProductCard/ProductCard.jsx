@@ -3,11 +3,16 @@ import { Link } from "react-router-dom";
 export default function ProductCard({ product }) {
   const productId = product._id || product.id;
 
+  const defaultImage = '/placeholder-product.png';
+  const imageSrc = product.image
+    ? (product.image.startsWith('http') ? product.image : `http://localhost:3000/${product.image}`)
+    : defaultImage;
+
   return (
     <div className="card h-100 shadow-sm">
       <div className="position-relative overflow-hidden">
         <img
-          src={product.image || "https://via.placeholder.com/300x400?text=Product"}
+          src={imageSrc}
           className="card-img-top"
           alt={product.name}
           style={{ height: "300px", objectFit: "cover", transition: "transform 0.3s ease" }}
